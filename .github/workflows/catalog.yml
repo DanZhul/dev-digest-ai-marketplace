@@ -1,0 +1,44 @@
+name: Catalog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    # A manual run on another branch must not replace the live index.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/catalog/package-lock.json
+      - name: Build the catalog
+        run: |
+          npm ci --prefix tools/catalog
+          node tools/catalog/src/cli.mjs --root . --repo "$GITHUB_REPOSITORY" \
+            --commit "$GITHUB_SHA" --out "$RUNNER_TEMP/catalog/catalog.json"
+      - name: Publish a single commit to catalog-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/catalog"
+          git init -q -b catalog-data
+          git add catalog.json
+          git -c user.name=github-actions -c "user.email=41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Catalog for $GITHUB_SHA"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" catalog-data

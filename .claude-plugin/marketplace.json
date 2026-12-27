@@ -1,0 +1,6 @@
+{
+  "name": "dev-digest-ai",
+  "description": "Dev Digest plugins for Claude Code",
+  "owner": { "name": "Dev Digest" },
+  "plugins": []
+}

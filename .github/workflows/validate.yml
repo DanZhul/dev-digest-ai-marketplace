@@ -1,0 +1,45 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/catalog/package-lock.json
+      - name: Test the indexer
+        working-directory: tools/catalog
+        run: npm ci && npm test
+      - name: Test the release script
+        run: node --test scripts/plugin-release.test.mjs
+      - name: Validate the marketplace and its plugins
+        # The marketplace check is not strict because an empty marketplace gives a warning.
+        run: |
+          npm install --global @anthropic-ai/claude-code
+          claude plugin validate .
+          shopt -s nullglob
+          for dir in plugins/*/; do
+            claude plugin validate --strict "$dir"
+          done
+      - name: Build the catalog
+        run: |
+          node tools/catalog/src/cli.mjs --root . --repo "$GITHUB_REPOSITORY" \
+            --commit "$GITHUB_SHA" --out "$RUNNER_TEMP/catalog.json"
+      - name: Check that all materials are in English
+        run: |
+          if LC_ALL=C.UTF-8 git grep -nP '\p{Cyrillic}'; then echo "All materials must be in English"; exit 1; fi
