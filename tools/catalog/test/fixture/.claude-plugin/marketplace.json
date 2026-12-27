@@ -1,0 +1,14 @@
+{
+  "name": "acme-tools",
+  "description": "Fictional marketplace for tests",
+  "owner": { "name": "Acme" },
+  "plugins": [
+    { "name": "dev-tools", "source": "./plugins/dev-tools", "keywords": ["quality", "testing"] },
+    { "name": "broken-tools", "source": "./plugins/broken-tools" },
+    {
+      "name": "remote-tools",
+      "description": "Converts spreadsheets, stored in another repository",
+      "source": { "source": "github", "repo": "acme/remote-tools" }
+    }
+  ]
+}

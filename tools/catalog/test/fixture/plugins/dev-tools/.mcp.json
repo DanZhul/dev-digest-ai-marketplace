@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "issues": {
+      "command": "npx",
+      "args": ["-y", "acme-issues-server"],
+      "env": { "ISSUES_KEY": "fixture-secret-value" }
+    }
+  }
+}
