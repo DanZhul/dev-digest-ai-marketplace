@@ -3,6 +3,29 @@ import { parse } from 'yaml'
 
 const FRONTMATTER = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?\r?\n)??---[ \t]*(?:\r?\n|$)/
 
+/**
+ * Reads each top-level key separately. Claude Code accepts "description: Use when: ...", which is not valid YAML,
+ * so a plain value that YAML rejects is taken as text.
+ */
+function parseLoosely(source) {
+  const data = {}
+  let complete = true
+  for (const chunk of source.split(/\r?\n(?=[^\s#])/)) {
+    const [, key, value] = /^([\w-]+):(?:[ \t]+|(?=\r?\n|$))([\s\S]*)$/.exec(chunk) ?? []
+    if (key === undefined) {
+      if (chunk.trim() && !chunk.startsWith('#')) complete = false
+      continue
+    }
+    try {
+      data[key] = parse(chunk, { logLevel: 'error' })[key]
+    } catch {
+      if (/^[^\s[\]{}"'|>&*!%@`#]/.test(value)) data[key] = value.trim().replace(/\s*\r?\n\s*/g, ' ')
+      else complete = false
+    }
+  }
+  return { data, complete }
+}
+
 export function parseMarkdown(text) {
   const match = FRONTMATTER.exec(text)
   if (!match) return { data: {}, body: text, warning: null }
@@ -12,7 +35,8 @@ export function parseMarkdown(text) {
     if (typeof data !== 'object' || Array.isArray(data)) throw new Error('expected "key: value" lines')
     return { data, body, warning: null }
   } catch (error) {
-    return { data: {}, body, warning: `Invalid frontmatter: ${error.message.split('\n')[0]}` }
+    const { data, complete } = parseLoosely(match[1])
+    return { data, body, warning: complete ? null : `Invalid frontmatter: ${error.message.split('\n')[0]}` }
   }
 }
 

@@ -29,3 +29,14 @@ test('splits tools outside parentheses', () => {
   assert.deepEqual(parseTools(['Read']), ['Read'])
   assert.deepEqual(parseTools(undefined), [])
 })
+test('a colon inside a plain value does not lose the metadata', () => {
+  const result = parseMarkdown('---\nname: plans\ndescription: Reviews plans. Use when: the user asks\n  for zebra checks\nallowed-tools: [Read, Grep]\n---\nHello')
+  assert.deepEqual(result, {
+    data: { name: 'plans', description: 'Reviews plans. Use when: the user asks for zebra checks', 'allowed-tools': ['Read', 'Grep'] },
+    body: 'Hello', warning: null })
+})
+test('one unreadable value keeps the others and warns', () => {
+  const { data, warning } = parseMarkdown('---\nname: [broken\ndescription: Works\n---\n')
+  assert.deepEqual(data, { description: 'Works' })
+  assert.match(warning, /frontmatter/i)
+})
