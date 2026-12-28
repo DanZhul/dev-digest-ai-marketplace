@@ -131,6 +131,11 @@ export function buildCatalog({ root, repo, commit, now }) {
     if (document) artifacts.push(document)
   }
   makeIdsUnique(artifacts)
+  // GitHub does not follow links, so published paths are the real ones. IDs keep the path of the link.
+  for (const artifact of artifacts) {
+    artifact.path = repository.realPath(artifact.path)
+    artifact.files = artifact.files.map(({ path: file, text }) => ({ path: repository.realPath(file), text }))
+  }
   return {
     catalog: {
       schemaVersion: 1,

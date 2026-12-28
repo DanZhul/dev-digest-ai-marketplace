@@ -127,7 +127,7 @@ export function findComponents(root, dir, manifest, entry, repository = openRepo
     if (isObject(source)) return parse(source).map((item) => ({ ...item, file: inlineFile }))
     const file = resolve(source)
     if (file === null) return []
-    const { text, warning } = repository.read(file)
+    const { text, warning } = repository.readConfiguration(file)
     if (text === null) {
       warnings.add(warning)
       return []

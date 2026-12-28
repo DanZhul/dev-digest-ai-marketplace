@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { after, describe, test } from 'node:test'
@@ -168,6 +168,35 @@ test('invalid JSON is left out of the index with a warning', () => {
   const { catalog, get } = build(marketplace({ 'plugins/p/.mcp.json': '{"env":{"KEY":"hush"},' , 'plugins/p/README.md': 'x' }))
   assert.ok(!JSON.stringify(catalog).includes('hush'))
   assert.equal(get('plugin:p').warnings.length, 1)
+})
+test('secrets are hidden in a configuration file without the .json extension', () => {
+  const { catalog, get } = build(marketplace({
+    [MANIFEST]: manifest({ mcpServers: './servers.conf' }),
+    'plugins/p/servers.conf': { mcpServers: { a: { command: 'run', env: { KEY: 'hush' } } } },
+    'plugins/p/servers.conf.example': { mcpServers: { a: { command: 'run', env: { KEY: 'hush' } } } } }))
+  assert.ok(!JSON.stringify(catalog).includes('hush'))
+  assert.deepEqual(get('mcp:p/a').access.mcpServers[0].env, ['KEY'])
+})
+test('an invalid configuration file without the .json extension is left out of the index', () => {
+  const { catalog, get } = build(marketplace({
+    [MANIFEST]: manifest({ mcpServers: './servers.conf' }),
+    'plugins/p/servers.conf': '{ // comment\n"a": { "command": "run", "env": { "KEY": "hush" } } }' }))
+  assert.ok(!JSON.stringify(catalog).includes('hush'))
+  assert.equal(get('plugin:p').warnings.length, 1)
+})
+test('a linked configuration file is withheld under its own path too', () => {
+  const root = marketplace({
+    [MANIFEST]: manifest({ mcpServers: './servers.conf' }), 'shared/servers.conf': '{ "env": { "KEY": "hush" }, }' })
+  symlinkSync('../../shared/servers.conf', path.join(root, 'plugins/p/servers.conf'))
+  assert.ok(!JSON.stringify(build(root).catalog).includes('hush'))
+})
+test('paths of linked files are their real paths, because GitHub does not follow links', () => {
+  const root = marketplace({ 'plugins/p/skills/own/SKILL.md': 'a', 'shared/review/SKILL.md': 'b', 'shared/review/notes.md': 'c' })
+  symlinkSync('../../../shared/review', path.join(root, 'plugins/p/skills/review'))
+  const { get } = build(root)
+  assert.equal(get('skill:p/review').path, 'shared/review/SKILL.md')
+  assert.deepEqual(get('skill:p/review').files.map((file) => file.path), ['shared/review/notes.md'])
+  assert.equal(get('skill:p/own').path, 'plugins/p/skills/own/SKILL.md')
 })
 test('invalid plugin.json does not stop the build', () => {
   const { get } = build(marketplace({ [MANIFEST]: '{', 'plugins/p/skills/a/SKILL.md': 'a' }))

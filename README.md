@@ -32,7 +32,7 @@ claude plugin update <plugin>@dev-digest-ai
 - Put each plugin in `plugins/<name>/` and list it in `.claude-plugin/marketplace.json`.
 - Copy shared files into each plugin instead of using symbolic links: the strict validation in CI and in the release script rejects links.
 - Write everything in English. CI rejects Cyrillic text.
-- Never commit secrets. The catalog hides `env` and `headers` values in JSON files, but it indexes all other text as it is.
+- Never commit secrets. The catalog hides `env` and `headers` values in JSON configuration, but it indexes all other text as it is.
 - Release and roll back plugins as described in [docs/releasing.md](docs/releasing.md).
 
 Every push to `main` rebuilds the catalog. The result is `catalog.json` in the `catalog-data` branch, built by [tools/catalog](tools/catalog).
