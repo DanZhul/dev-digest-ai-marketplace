@@ -1,0 +1,14 @@
+{
+  "name": "research-tools",
+  "version": "1.0.0",
+  "description": "Read-only researcher agent that answers one concrete question about the codebase or the web, with evidence and links.",
+  "author": {
+    "name": "Dev Digest"
+  },
+  "license": "MIT",
+  "keywords": [
+    "research",
+    "read-only",
+    "agent"
+  ]
+}

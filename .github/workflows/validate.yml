@@ -36,6 +36,15 @@ jobs:
           for dir in plugins/*/; do
             claude plugin validate --strict "$dir"
           done
+      - name: Check that agents and skills are not tied to one project
+        run: |
+          if grep -rniE 'dev-?digest|/Users/[A-Za-z]+/' plugins/*/agents plugins/*/skills plugins/*/hooks; then echo "Agents and skills must work in any repository"; exit 1; fi
+      - name: Check references between plugins
+        run: node --test scripts/plugin-references.test.mjs
+      - name: Test the workflow-retro script
+        run: node --test plugins/sdd-engineering/skills/workflow-retro/scripts/retro.test.mjs
+      - name: Test the pr-self-review scripts
+        run: node --test plugins/pr-self-review/skills/pr-self-review/scripts/pr-self-review.test.mjs
       - name: Build the catalog
         run: |
           node tools/catalog/src/cli.mjs --root . --repo "$GITHUB_REPOSITORY" \

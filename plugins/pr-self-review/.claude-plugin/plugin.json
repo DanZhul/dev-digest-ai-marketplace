@@ -1,0 +1,21 @@
+{
+  "name": "pr-self-review",
+  "version": "1.0.0",
+  "description": "Self-review before a pull request: fresh reviewers check every changed file against its skill, and a script decides whether the PR may be opened.",
+  "author": {
+    "name": "Dev Digest"
+  },
+  "license": "MIT",
+  "keywords": [
+    "pull-request",
+    "review",
+    "quality-gate",
+    "hook"
+  ],
+  "dependencies": [
+    {
+      "name": "engineering-paved-path",
+      "version": "^1.0.0"
+    }
+  ]
+}
