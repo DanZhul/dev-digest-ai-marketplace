@@ -98,6 +98,8 @@ Report format:
 ```markdown
 # Repo research: <question in one line>
 
+As of: `<branch>` at `<short commit>`<, plus uncommitted changes if there are any>
+
 ## Answer
 <2–5 sentences: the direct answer.>
 
