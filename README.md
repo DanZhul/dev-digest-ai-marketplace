@@ -20,7 +20,30 @@ claude plugin marketplace add DanZhul/dev-digest-ai-marketplace
 claude plugin install <plugin>@dev-digest-ai
 ```
 
-Auto-update is off by default for this marketplace. Turn it on in Claude Code under `/plugin` → **Marketplaces**, or update by hand:
+### Turn on automatic updates
+
+Automatic updates are off by default for this marketplace. Until you turn them on, your plugins stay at the version you installed. Use one of these ways:
+
+- **In Claude Code:** run `/plugin`, open **Marketplaces**, select **dev-digest-ai**, and turn on auto-update.
+- **In a file:** add this to `~/.claude/settings.json`. If the file already has `extraKnownMarketplaces`, add only the `dev-digest-ai` entry to it.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "dev-digest-ai": {
+      "source": {
+        "source": "github",
+        "repo": "DanZhul/dev-digest-ai-marketplace"
+      },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+Claude Code then checks for updates in each session, within about 10 minutes of your first message. A new version loads the next time you start Claude Code, or right away with `/reload-plugins`.
+
+To update by hand instead:
 
 ```bash
 claude plugin marketplace update dev-digest-ai
