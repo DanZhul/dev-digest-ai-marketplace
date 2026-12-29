@@ -1,0 +1,148 @@
+{
+  "exclude": [
+    ".claude/worktrees/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    "**/coverage/**",
+    "**/*.tsbuildinfo",
+    "**/*.min.js",
+    "**/pnpm-lock.yaml",
+    "**/package-lock.json",
+    "**/yarn.lock",
+    "**/bun.lock",
+    "**/migrations/meta/**",
+    "**/drizzle/meta/**"
+  ],
+  "migrations": ["**/migrations/**/*.sql", "**/drizzle/**/*.sql"],
+  "groups": [
+    {
+      "id": "backend-architecture",
+      "lenses": [
+        {
+          "skill": "engineering-paved-path:onion-architecture",
+          "include": [
+            "**/{domain,service,ports,repository,routes,controller,usecase}.ts",
+            "**/*.{domain,service,ports,repository,routes,controller,usecase}.ts",
+            "**/{domain,application,infrastructure,adapters,ports,repositories,usecases,use-cases}/**/*.ts"
+          ],
+          "exclude": ["**/*.{test,spec}.ts"]
+        },
+        {
+          "skill": "engineering-paved-path:fastify-best-practices",
+          "includeIfContent": {
+            "paths": ["**/*.{ts,js,mjs}"],
+            "pattern": "from ['\"](fastify|@fastify/|fastify-)"
+          },
+          "exclude": ["**/*.{test,spec}.{ts,js,mjs}"]
+        }
+      ]
+    },
+    {
+      "id": "backend-data",
+      "lenses": [
+        {
+          "skill": "engineering-paved-path:drizzle-orm-patterns",
+          "include": ["**/drizzle.config.{ts,js,mjs}"],
+          "includeIfContent": {
+            "paths": ["**/*.{ts,js,mjs}"],
+            "pattern": "from ['\"]drizzle-(orm|kit)"
+          }
+        },
+        {
+          "skill": "engineering-paved-path:postgresql-table-design",
+          "includeIfContent": {
+            "paths": ["**/*.{ts,js,mjs,sql}"],
+            "pattern": "from ['\"]drizzle-orm/pg-core|^\\s*(CREATE|ALTER|create|alter)\\s+(TABLE|table)\\b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "frontend-architecture",
+      "lenses": [
+        {
+          "skill": "engineering-paved-path:frontend-architecture",
+          "include": ["**/*.{tsx,jsx}"],
+          "includeIfContent": {
+            "paths": ["**/*.ts"],
+            "pattern": "from ['\"](react|next/|next-intl|@tanstack/react)"
+          }
+        },
+        {
+          "skill": "engineering-paved-path:next-best-practices",
+          "include": ["**/next.config.{ts,js,mjs}"],
+          "includeIfContent": {
+            "paths": ["**/*.{ts,tsx,js,jsx}"],
+            "pattern": "from ['\"]next(/|['\"])|export (const|async function|function) (metadata|generateMetadata|generateStaticParams)\\b|^['\"]use (client|server)['\"]"
+          },
+          "exclude": ["**/*.{test,spec}.{ts,tsx,js,jsx}"]
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "lenses": [
+        {
+          "skill": "engineering-paved-path:react-best-practices",
+          "include": ["**/*.{tsx,jsx}"],
+          "includeIfContent": {
+            "paths": ["**/*.{ts,js}"],
+            "pattern": "from ['\"]react['\"]"
+          },
+          "exclude": ["**/*.{test,spec}.{ts,tsx,js,jsx}"]
+        },
+        {
+          "skill": "engineering-paved-path:react-testing-library",
+          "includeIfContent": {
+            "paths": ["**/*.{ts,tsx,js,jsx}"],
+            "pattern": "from ['\"]@testing-library/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-cutting",
+      "lenses": [
+        {
+          "skill": "engineering-paved-path:zod",
+          "includeIfContent": {
+            "paths": ["**/*.{ts,tsx,js,jsx,mjs}"],
+            "pattern": "from ['\"]zod['\"/]"
+          }
+        },
+        {
+          "skill": "engineering-paved-path:typescript-expert",
+          "include": ["**/*.{ts,tsx,mts,cts}", "**/tsconfig*.json"],
+          "exclude": ["**/*.d.ts"]
+        },
+        {
+          "skill": "engineering-paved-path:unit-testing",
+          "include": ["**/*.{test,spec}.{ts,js,mjs}"]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "lenses": [
+        {
+          "skill": "engineering-paved-path:security",
+          "include": ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,py,go,rb,php,java,kt,rs,cs,sh}"],
+          "exclude": ["**/*.{test,spec}.{ts,tsx,js,jsx,mjs}"]
+        }
+      ]
+    },
+    {
+      "id": "repo-rules",
+      "lenses": [
+        {
+          "name": "repo-rules",
+          "projectDocs": true,
+          "include": ["**"],
+          "exclude": ["**/*.md", "**/*.{png,jpg,jpeg,gif,svg,webp,ico,pdf,woff,woff2}"]
+        }
+      ]
+    }
+  ]
+}

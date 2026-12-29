@@ -1,0 +1,35 @@
+{
+  "name": "sdd-engineering",
+  "version": "1.0.0",
+  "description": "Spec-driven development workflow: explore an idea, write a spec, plan it, build it, review it, document it, verify it and measure the run.",
+  "author": {
+    "name": "Dev Digest"
+  },
+  "license": "MIT",
+  "keywords": [
+    "spec-driven-development",
+    "planning",
+    "implementation",
+    "verification",
+    "retrospective",
+    "workflow"
+  ],
+  "dependencies": [
+    {
+      "name": "engineering-paved-path",
+      "version": "^1.0.0"
+    },
+    {
+      "name": "research-tools",
+      "version": "^1.0.0"
+    },
+    {
+      "name": "architecture-review",
+      "version": "^1.0.0"
+    },
+    {
+      "name": "security-review",
+      "version": "^1.0.0"
+    }
+  ]
+}

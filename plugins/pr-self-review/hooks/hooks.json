@@ -1,0 +1,18 @@
+{
+  "description": "Refuses gh pr create and gh pr merge without a passing review, only in repositories that set \"gate\": true in .claude/pr-self-review.json.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(gh *)",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/pr-self-review/scripts/gate.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

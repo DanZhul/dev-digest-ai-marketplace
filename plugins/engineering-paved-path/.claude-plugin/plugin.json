@@ -1,0 +1,18 @@
+{
+  "name": "engineering-paved-path",
+  "version": "1.0.0",
+  "description": "Shared engineering skills for TypeScript teams: React, Next.js, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing, security, dependencies and lessons learned.",
+  "author": {
+    "name": "Dev Digest"
+  },
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "nextjs",
+    "fastify",
+    "typescript",
+    "architecture",
+    "testing",
+    "security"
+  ]
+}

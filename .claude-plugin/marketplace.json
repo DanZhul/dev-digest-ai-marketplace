@@ -2,5 +2,42 @@
   "name": "dev-digest-ai",
   "description": "Dev Digest plugins for Claude Code",
   "owner": { "name": "Dev Digest" },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path",
+      "description": "Shared engineering skills for TypeScript teams: React, Next.js, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing, security, dependencies and lessons learned.",
+      "category": "development"
+    },
+    {
+      "name": "research-tools",
+      "source": "./plugins/research-tools",
+      "description": "Read-only researcher agent that answers one concrete question about the codebase or the web, with evidence and links.",
+      "category": "development"
+    },
+    {
+      "name": "architecture-review",
+      "source": "./plugins/architecture-review",
+      "description": "Read-only architecture reviewer that checks a change against the project's own rules and the engineering-paved-path skills.",
+      "category": "review"
+    },
+    {
+      "name": "security-review",
+      "source": "./plugins/security-review",
+      "description": "Read-only security reviewer that traces attacker-controlled input through a change and reports verified findings.",
+      "category": "review"
+    },
+    {
+      "name": "pr-self-review",
+      "source": "./plugins/pr-self-review",
+      "description": "Self-review before a pull request: fresh reviewers check every changed file against its skill, and a script decides whether the PR may be opened.",
+      "category": "review"
+    },
+    {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering",
+      "description": "Spec-driven development workflow: explore an idea, write a spec, plan it, build it, review it, document it, verify it and measure the run.",
+      "category": "workflow"
+    }
+  ]
 }

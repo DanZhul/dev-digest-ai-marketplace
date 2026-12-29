@@ -27,10 +27,25 @@ claude plugin marketplace update dev-digest-ai
 claude plugin update <plugin>@dev-digest-ai
 ```
 
+## Plugins
+
+| Plugin | What it gives you | Depends on |
+|---|---|---|
+| [`sdd-engineering`](plugins/sdd-engineering/README.md) | Spec-driven development: idea, spec, plan, build, review, docs, verify, retro | `architecture-review`, `security-review`, `research-tools`, `engineering-paved-path` |
+| [`architecture-review`](plugins/architecture-review/README.md) | An agent that checks a change for architecture problems | `engineering-paved-path` |
+| [`security-review`](plugins/security-review/README.md) | An agent that checks a change for security problems | `engineering-paved-path` |
+| [`research-tools`](plugins/research-tools/README.md) | An agent that answers one question with evidence | — |
+| [`engineering-paved-path`](plugins/engineering-paved-path/README.md) | 15 skills for React, Next.js, Fastify, data, architecture, testing, security, dependencies and lessons learned | — |
+| [`pr-self-review`](plugins/pr-self-review/README.md) | A review before you open a pull request, with an optional gate for `gh pr create` | `engineering-paved-path` |
+
+Dependencies are installed automatically. See the [dependency graph](docs/dependency-graph.md).
+
 ## Contribute
 
 - Put each plugin in `plugins/<name>/` and list it in `.claude-plugin/marketplace.json`.
-- Copy shared files into each plugin instead of using symbolic links: the strict validation in CI and in the release script rejects links.
+- Give each plugin a `README.md` and a `CHANGELOG.md`.
+- Put a shared skill in `engineering-paved-path` and declare the dependency. Do not use symbolic links: the strict validation in CI and in the release script rejects them.
+- Keep agents and skills free of project names and fixed paths, so that they work in any repository.
 - Write everything in English. CI rejects Cyrillic text.
 - Never commit secrets. The catalog hides `env` and `headers` values in JSON configuration, but it indexes all other text as it is.
 - Release and roll back plugins as described in [docs/releasing.md](docs/releasing.md).

@@ -1,0 +1,21 @@
+{
+  "name": "security-review",
+  "version": "1.0.0",
+  "description": "Read-only security reviewer that traces attacker-controlled input through a change and reports verified findings.",
+  "author": {
+    "name": "Dev Digest"
+  },
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "review",
+    "read-only",
+    "agent"
+  ],
+  "dependencies": [
+    {
+      "name": "engineering-paved-path",
+      "version": "^1.0.0"
+    }
+  ]
+}
