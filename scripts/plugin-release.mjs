@@ -8,8 +8,10 @@ const USAGE = `Usage:
   node scripts/plugin-release.mjs release  <plugin> <patch|minor|major|x.y.z> [--push] [--dry-run]
   node scripts/plugin-release.mjs rollback <plugin> <x.y.z>                   [--push] [--dry-run]
 
-release   Sets the version, validates, commits, and tags <plugin>--v<version>.
+release   Sets the version, dates the "## Unreleased" changelog section, validates, commits,
+          and tags <plugin>--v<version>.
 rollback  Restores the files of an earlier release and ships them as a NEW, higher version.
+          CHANGELOG.md keeps its history and gets a rollback entry.
 
 --push     Push the commit and the tag to origin/main. Without it, nothing leaves this machine.
 --dry-run  Run the checks and print what would happen. Changes no files.`
@@ -85,6 +87,31 @@ function writeVersion(manifest, version) {
   writeFileSync(manifest, `${JSON.stringify(data, null, 2)}\n`)
 }
 
+const today = () => new Date().toISOString().slice(0, 10)
+const hasSection = (text, title) => text.split(/\r?\n/).some((line) => line === `## ${title}` || line.startsWith(`## ${title} `))
+
+/** Returns the changelog text for a release. A plugin without a changelog returns null. */
+function releaseChangelog({ name, dir }, version) {
+  const file = `${dir}/CHANGELOG.md`
+  if (!existsSync(file)) return null
+  const text = readFileSync(file, 'utf8')
+  if (hasSection(text, version)) return text
+  if (!hasSection(text, 'Unreleased')) fail(`${file} describes no changes for ${name} ${version}. Add a "## Unreleased" section`)
+  return text.replace(/^## Unreleased.*$/m, `## ${version} - ${today()}`)
+}
+
+/** Returns the current changelog with an entry for the rollback above the latest release. */
+function rollbackChangelog({ dir }, target, version) {
+  const file = `${dir}/CHANGELOG.md`
+  if (!existsSync(file)) return null
+  const text = readFileSync(file, 'utf8')
+  const entry = `## ${version} - ${today()}\n\n- Roll back to the files of ${target}.\n`
+  const latest = text.search(/^## \d/m)
+  return latest === -1 ? `${text.trimEnd()}\n\n${entry}` : `${text.slice(0, latest)}${entry}\n${text.slice(latest)}`
+}
+
+const writeChangelog = ({ dir }, text) => { if (text !== null) writeFileSync(`${dir}/CHANGELOG.md`, text) }
+
 function validate(target) {
   try { run('claude', ['plugin', 'validate', '--strict', target]) } catch (error) {
     if (error.code === 'ENOENT') fail('The "claude" command is required for validation')
@@ -128,9 +155,10 @@ function release(plugin, target, options) {
   if (latest && succeeds(() => git('diff', '--quiet', `${plugin.name}--v${latest}`, 'HEAD', '--', plugin.dir))) {
     fail(`"${plugin.name}" has no changes since ${latest}`)
   }
+  const changelog = releaseChangelog(plugin, version)
   console.log(`Release ${plugin.name}: ${latest ?? 'first release'} -> ${version}`)
   if (options.dryRun) return
-  publish({ plugin, version, message: `Release ${plugin.name} ${version}`, prepare: () => {}, push: options.push })
+  publish({ plugin, version, message: `Release ${plugin.name} ${version}`, prepare: () => writeChangelog(plugin, changelog), push: options.push })
 }
 
 function rollback(plugin, target, options) {
@@ -142,13 +170,17 @@ function rollback(plugin, target, options) {
   if (succeeds(() => git('diff', '--quiet', tag, 'HEAD', '--', plugin.dir))) fail(`"${plugin.name}" already matches ${target}`)
   const highest = [plugin.version, ...versions].sort(compare).at(-1)
   const version = bump(highest, 'patch')
+  const changelog = rollbackChangelog(plugin, target, version)
   console.log(`Roll back ${plugin.name}: files of ${target}, published as ${version}`)
   console.log(git('diff', '--stat', 'HEAD', tag, '--', plugin.dir))
   console.log(`Only ${plugin.dir} is restored. Its marketplace entry and files linked from outside stay as they are.`)
   if (options.dryRun) return
   publish({
     plugin, version, message: `Roll back ${plugin.name} to ${target} as ${version}`, push: options.push,
-    prepare: () => git('restore', `--source=${tag}`, '--staged', '--worktree', '--', plugin.dir),
+    prepare: () => {
+      git('restore', `--source=${tag}`, '--staged', '--worktree', '--', plugin.dir)
+      writeChangelog(plugin, changelog)
+    },
   })
 }
 

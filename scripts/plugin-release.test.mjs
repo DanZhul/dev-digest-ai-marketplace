@@ -81,6 +81,31 @@ test('rollback restores old files, removes newer ones, and uses a higher version
   assert.equal(git('status', '--porcelain'), '')
 })
 
+test('changelog: release dates the unreleased section, rollback keeps history and adds an entry', () => {
+  const changelog = () => readFileSync(path.join(repo, 'plugins/demo/CHANGELOG.md'), 'utf8')
+  const change = (text, skill) => {
+    write('plugins/demo/CHANGELOG.md', text)
+    write('plugins/demo/skills/a/SKILL.md', skill)
+    commit('change')
+    git('push', '-q', 'origin', 'main')
+  }
+  change('# Changelog\n\n## Unreleased\n\n- First.\n', 'one')
+  assert.equal(cli('release', 'demo', '1.0.0', '--push').code, 0)
+  assert.match(changelog(), /^## 1\.0\.0 - \d{4}-\d{2}-\d{2}\n\n- First\.$/m)
+
+  change(changelog(), 'two')
+  assert.match(cli('release', 'demo', 'minor', '--push').out, /describes no changes for demo 1\.1\.0/)
+  change(changelog().replace('## 1.0.0', '## Unreleased\n\n- Second.\n\n## 1.0.0'), 'two')
+  assert.equal(cli('release', 'demo', 'minor', '--push').code, 0)
+
+  const result = cli('rollback', 'demo', '1.0.0', '--push')
+  assert.equal(result.code, 0, result.out)
+  assert.equal(readFileSync(path.join(repo, 'plugins/demo/skills/a/SKILL.md'), 'utf8'), 'one')
+  assert.deepEqual(changelog().match(/^## \S+/gm), ['## 1.1.1', '## 1.1.0', '## 1.0.0'])
+  assert.match(changelog(), /Roll back to the files of 1\.0\.0\./)
+  assert.match(changelog(), /- Second\./)
+})
+
 test('a failed validation leaves the repository unchanged', () => {
   releaseTwoVersions()
   const before = git('rev-parse', 'HEAD')
